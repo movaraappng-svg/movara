@@ -9,9 +9,9 @@ select has_table('public', 'landlord_profiles', 'landlord detail profile exists'
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.customer_profiles'::regclass), 'customer profile RLS enabled');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.driver_profile_details'::regclass), 'driver profile RLS enabled');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.landlord_profiles'::regclass), 'landlord profile RLS enabled');
-select has_policy('public', 'customer_profiles', 'customer_profile_self', 'customer details are self scoped');
-select has_policy('public', 'driver_profile_details', 'driver_profile_details_self', 'driver details are self scoped');
-select has_policy('public', 'landlord_profiles', 'landlord_profile_self', 'landlord details are self scoped');
+select ok(exists (select 1 from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'customer_profiles' and policyname = 'customer_profile_self'), 'customer details are self scoped');
+select ok(exists (select 1 from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'driver_profile_details' and policyname = 'driver_profile_details_self'), 'driver details are self scoped');
+select ok(exists (select 1 from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'landlord_profiles' and policyname = 'landlord_profile_self'), 'landlord details are self scoped');
 select ok(exists (select 1 from storage.buckets where id = 'profile-photos' and not public and file_size_limit = 5242880), 'profile photos use the existing private size-limited bucket');
 select ok(has_function_privilege('authenticated', 'public.submit_identity_for_review(text)', 'EXECUTE'), 'signed-in users may submit identity for review');
 select ok(not has_function_privilege('anon', 'public.submit_identity_for_review(text)', 'EXECUTE'), 'anonymous users cannot submit identity for review');
