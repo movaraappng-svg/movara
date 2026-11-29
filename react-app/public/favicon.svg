@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081a36"/><stop offset="1" stop-color="#020713"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20e7ff"/><stop offset=".48" stop-color="#087dff"/><stop offset="1" stop-color="#092fbd"/></linearGradient>
+  <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#26364e"/><stop offset="1" stop-color="#080e1d"/></linearGradient>
+</defs>
+<rect x="12" y="12" width="488" height="488" rx="112" fill="url(#tile)" stroke="#142e58" stroke-width="8"/>
+<path d="M112 364V154q0-18 18-18h44q20 0 34 17l48 61-42 54-65-78v174z" fill="url(#blue)"/>
+<path d="M400 364V154q0-18-18-18h-44q-20 0-34 17l-48 61 42 54 65-78v174z" fill="url(#blue)"/>
+<path d="M256 112c-40 0-72 32-72 72 0 49 72 112 72 112s72-63 72-112c0-40-32-72-72-72zm0 99a27 27 0 1 1 0-54 27 27 0 0 1 0 54z" fill="url(#blue)" stroke="#38eaff" stroke-width="5"/>
+<path d="M236 286h40l91 152H145z" fill="url(#road)" stroke="#d9f7ff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M252 305h8l3 16h-14zm-6 32h20l4 20h-28zm-8 40h36l5 25h-46z" fill="#f7fbff"/>
+</svg>
