@@ -31,8 +31,9 @@ Deno.serve(async (request) => {
   const mapsKey = Deno.env.get('GOOGLE_MAPS_ROUTES_API_KEY');
   const openRouteServiceKey = Deno.env.get('ORS_API_KEY');
   const signingSecret = Deno.env.get('RIDE_QUOTE_HMAC_SECRET');
+  const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!authorization?.startsWith('Bearer ')) return json({ error: 'Sign in to calculate a route.' }, 401, origin);
-  if (!url || !anon || (!mapsKey && !openRouteServiceKey) || !signingSecret) return json({ error: 'Live route quotes are not configured yet.' }, 503, origin);
+  if (!url || !anon || !serviceRole || (!mapsKey && !openRouteServiceKey) || !signingSecret) return json({ error: 'Live route quotes are not configured yet.' }, 503, origin);
 
   const userClient = createClient(url, anon, { auth: { persistSession: false }, global: { headers: { Authorization: authorization } } });
   const { data: { user }, error: authError } = await userClient.auth.getUser();
@@ -45,7 +46,7 @@ Deno.serve(async (request) => {
   if (!['economy', 'comfort', 'xl', 'executive'].includes(String(serviceLevel)) || !Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 20) {
     return json({ error: 'Choose a valid vehicle and passenger count.' }, 400, origin);
   }
-  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const admin = createClient(url, serviceRole, { auth: { persistSession: false } });
   try {
     const route = openRouteServiceKey
       ? await calculateOpenRouteServiceRoute(body.origin, body.destination, openRouteServiceKey)
