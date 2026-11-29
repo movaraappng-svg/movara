@@ -43,4 +43,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check payment and route Edge Functions
-        run: deno check supabase/functions/route-estimate/index.ts supabase/functions/process-paystack-refund/index.ts supabase/functions/paystack-webhook/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/route-estimate/index.ts supabase/functions/process-paystack-refund/index.ts supabase/functions/paystack-webhook/index.ts
