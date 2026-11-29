@@ -155,19 +155,27 @@ insert into public.landlord_connection_fee_settings(
   now() - interval '1 day', '00000000-0000-0000-0000-000000000103'
 );
 
-select throws_ok($$insert into public.property_viewings(
+insert into public.enquiries(id, property_id, landlord_id, customer_id, idempotency_key) values (
+  '00000000-0000-0000-0000-000000000302',
+  '00000000-0000-0000-0000-000000000201',
+  '00000000-0000-0000-0000-000000000102',
+  '00000000-0000-0000-0000-000000000101',
+  '00000000-0000-0000-0000-000000000402'
+);
+
+select throws_ok($insert into public.property_viewings(
   id, enquiry_id, property_id, landlord_id, tenant_id, tenancy_cycle_id,
   requested_by, idempotency_key, proposed_at
 ) values (
   '00000000-0000-0000-0000-000000000605',
-  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000302',
   '00000000-0000-0000-0000-000000000999',
   '00000000-0000-0000-0000-000000000102',
   '00000000-0000-0000-0000-000000000101',
   '00000000-0000-0000-0000-000000000501',
   '00000000-0000-0000-0000-000000000101',
   '00000000-0000-0000-0000-000000000705', now() + interval '1 day'
-)$$, '23503', null,
+)$, '23503', null,
   'viewing with a property inconsistent with its enquiry is rejected');
 select throws_ok($$insert into public.property_viewings(
   id, enquiry_id, property_id, landlord_id, tenant_id, tenancy_cycle_id,
@@ -381,7 +389,7 @@ select is((select count(*)::integer from public.property_viewings
   'rescheduling requires fresh mutual confirmation');
 
 select set_config('request.jwt.claim.sub',
-  '00000000-0000-0000-0000-000000000101', true);
+  '00000000-0000-0000-0000-000000000102', true);
 select throws_ok(format(
   'select public.prepare_landlord_fee_payment(%L)',
   (select id from public.landlord_connection_fees limit 1)),
@@ -483,7 +491,7 @@ select is((select count(*)::integer from public.connection_outcomes), 2,
 select is((select count(*)::integer from public.landlord_connection_fees), 2,
   'a new authorized cycle can create one additional landlord fee');
 select set_config('request.jwt.claim.sub',
-  '00000000-0000-0000-0000-000000000101', true);
+  '00000000-0000-0000-0000-000000000102', true);
 select lives_ok(format(
   'select public.open_connection_fee_dispute(%L, %L)',
   (select f.id from public.landlord_connection_fees f
