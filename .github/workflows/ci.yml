@@ -6,6 +6,7 @@ on:
     paths:
       - 'react-app/**'
       - 'mobile/**'
+      - 'supabase/functions/**'
       - '.github/workflows/**'
   workflow_dispatch:
 
@@ -37,3 +38,9 @@ jobs:
       - name: Bundle the Android app
         run: npx expo export --platform android --output-dir dist
         working-directory: mobile
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the route quote function
+        run: deno check supabase/functions/route-estimate/index.ts
