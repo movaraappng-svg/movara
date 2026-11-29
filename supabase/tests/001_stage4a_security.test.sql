@@ -163,7 +163,7 @@ insert into public.enquiries(id, property_id, landlord_id, customer_id, idempote
   '00000000-0000-0000-0000-000000000402'
 );
 
-select throws_ok($insert into public.property_viewings(
+select throws_ok($$insert into public.property_viewings(
   id, enquiry_id, property_id, landlord_id, tenant_id, tenancy_cycle_id,
   requested_by, idempotency_key, proposed_at
 ) values (
@@ -175,7 +175,7 @@ select throws_ok($insert into public.property_viewings(
   '00000000-0000-0000-0000-000000000501',
   '00000000-0000-0000-0000-000000000101',
   '00000000-0000-0000-0000-000000000705', now() + interval '1 day'
-)$, '23503', null,
+)$$, '23503', null,
   'viewing with a property inconsistent with its enquiry is rejected');
 select throws_ok($$insert into public.property_viewings(
   id, enquiry_id, property_id, landlord_id, tenant_id, tenancy_cycle_id,
