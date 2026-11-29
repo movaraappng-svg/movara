@@ -11,12 +11,13 @@ import './admin-dashboard.css';
 const money = value => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(value || 0) / 100);
 const dateLabel = value => value ? new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : '—';
 const modules = [
-  { title: 'Ride operations', detail: 'Monitor trips, dispatch and driver activity', icon: Car01Icon, page: 'rides', tone: 'blue' },
+  { title: 'Ride activity', detail: 'Review trip requests and booking activity', icon: Car01Icon, page: 'rides', tone: 'blue' },
   { title: 'Cargo & courier operations', detail: 'Quote deliveries, assign couriers and review vehicles', icon: UserCircleIcon, page: 'logistics', tone: 'violet' },
   { title: 'Property moderation', detail: 'Review listings before they go live', icon: Home01Icon, page: 'admin-properties', tone: 'green' },
   { title: 'Fare engine', detail: 'Markets, service rates, surge and promotions', icon: Building03Icon, page: 'admin-pricing', tone: 'amber' },
   { title: 'Payments & refunds', detail: 'Payment register and Paystack reconciliation', icon: Wallet01Icon, page: 'admin-finance', tone: 'teal' },
   { title: 'Support & safety', detail: 'Customer tickets and safety reports', icon: Shield01Icon, page: 'admin-support', tone: 'rose' },
+  { title: 'Announcements', detail: 'Send in-app updates to customer and partner groups', icon: CheckmarkCircle02Icon, page: 'notifications', tone: 'blue' },
 ];
 
 export function AdminDashboard({ user, navigate, showToast }) {
