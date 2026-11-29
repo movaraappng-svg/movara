@@ -1,6 +1,6 @@
 create extension if not exists pgtap with schema extensions;
 begin;
-select plan(8);
+select plan(10);
 
 select ok(not exists (
   select 1
@@ -26,6 +26,19 @@ select ok(not has_function_privilege('authenticated','public.wallet_finalize_tra
   'clients cannot finalize payout transfers');
 select ok(has_function_privilege('service_role','public.wallet_finalize_transfer(text,text,text)','EXECUTE'),
   'trusted backend services can finalize payout transfers');
+
+select ok(not exists (
+  select 1 from pg_catalog.pg_proc p
+  join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname='wallet_create_paid_ride'
+    and has_function_privilege('authenticated',p.oid,'EXECUTE')
+), 'clients cannot directly create wallet-paid rides');
+select ok(exists (
+  select 1 from pg_catalog.pg_proc p
+  join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname='wallet_create_paid_ride'
+    and has_function_privilege('service_role',p.oid,'EXECUTE')
+), 'trusted request-ride backend can create wallet-paid rides');
 
 select * from finish();
 rollback;
