@@ -45,3 +45,8 @@ input,select,textarea{line-height:1.45}
 /* MoVara brand lockups and imagery */
 .brand-lockup{display:grid;gap:1px;color:#fff}.brand-lockup b{font-size:21px;font-weight:700;letter-spacing:-.6px;line-height:1.1}.brand-lockup small{font-size:8px;line-height:1.2;color:#d2d9e1;white-space:nowrap}
 @media(max-width:700px){.brand-lockup small{font-size:7px}.footer span:nth-child(2){display:block;width:100%;order:3}.footer{justify-content:center;text-align:center}}
+
+/* Keyboard focus and comfortable touch targets */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #b89a62;outline-offset:3px}
+.menu-toggle{min-width:44px;min-height:44px;display:grid;place-items:center}
+@media(max-width:650px){.nav-link,.account-link{min-height:44px}.menu-toggle{width:44px}}
