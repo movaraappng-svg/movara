@@ -1,6 +1,6 @@
 create extension if not exists pgtap with schema extensions;
 begin;
-select plan(22);
+select plan(28);
 
 select has_table('public','emergency_contacts','emergency contacts exist');
 select has_table('public','ride_share_links','trip shares exist');
@@ -19,7 +19,7 @@ select ok(not has_function_privilege('anon','public.admin_list_support_tickets()
 select ok(has_function_privilege('authenticated','public.admin_list_safety_events()','EXECUTE'),'admin safety RPC callable and role guarded');
 select ok(not has_function_privilege('anon','public.admin_update_safety_event(uuid,text)','EXECUTE'),'anonymous cannot update safety reports');
 select ok(has_function_privilege('movara_workflow_owner','auth.uid()','EXECUTE'),'workflow owner can read auth uid only while creating controlled workflows');
-select ok(not has_schema_privilege('movara_workflow_owner','auth'),'workflow auth schema access revoked after creation');
+select ok(not pg_catalog.has_schema_privilege('movara_workflow_owner','auth','USAGE'),'workflow auth schema access revoked after creation');
 select ok(not has_table_privilege('authenticated','public.ride_share_links','SELECT'),'clients cannot enumerate share tokens');
 select ok(not has_table_privilege('anon','public.ride_feedback','INSERT'),'anonymous users cannot submit ratings');
 select ok((select coalesce(array_to_string(proconfig,','),'') like '%search_path=%' from pg_proc where oid='public.create_support_ticket(text,text,uuid)'::regprocedure),'support creation RPC fixes search path');

@@ -155,12 +155,20 @@ insert into public.landlord_connection_fee_settings(
   now() - interval '1 day', '00000000-0000-0000-0000-000000000103'
 );
 
+insert into public.enquiries(id, property_id, landlord_id, customer_id, idempotency_key) values (
+  '00000000-0000-0000-0000-000000000302',
+  '00000000-0000-0000-0000-000000000201',
+  '00000000-0000-0000-0000-000000000102',
+  '00000000-0000-0000-0000-000000000101',
+  '00000000-0000-0000-0000-000000000402'
+);
+
 select throws_ok($$insert into public.property_viewings(
   id, enquiry_id, property_id, landlord_id, tenant_id, tenancy_cycle_id,
   requested_by, idempotency_key, proposed_at
 ) values (
   '00000000-0000-0000-0000-000000000605',
-  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000302',
   '00000000-0000-0000-0000-000000000999',
   '00000000-0000-0000-0000-000000000102',
   '00000000-0000-0000-0000-000000000101',
@@ -381,7 +389,7 @@ select is((select count(*)::integer from public.property_viewings
   'rescheduling requires fresh mutual confirmation');
 
 select set_config('request.jwt.claim.sub',
-  '00000000-0000-0000-0000-000000000101', true);
+  '00000000-0000-0000-0000-000000000102', true);
 select throws_ok(format(
   'select public.prepare_landlord_fee_payment(%L)',
   (select id from public.landlord_connection_fees limit 1)),
@@ -451,13 +459,13 @@ select is((select status::text from public.landlord_connection_fees limit 1),
 select lives_ok(format(
   'select public.record_verified_fee_payment(%L, %L, %L, %L, %s, %L::char(3))',
   (select id from public.landlord_connection_fees limit 1),
-  'test-provider', 'test-reference', 'test-event-success',
+  'test-provider', 'test-reference-success', 'test-event-success',
   (select amount_kobo from public.landlord_connection_fees limit 1), 'NGN'),
   'verified provider payment succeeds after dispute resolution');
 select lives_ok(format(
   'select public.record_verified_fee_payment(%L, %L, %L, %L, %s, %L::char(3))',
   (select id from public.landlord_connection_fees limit 1),
-  'test-provider', 'test-reference', 'test-event-success',
+  'test-provider', 'test-reference-success', 'test-event-success',
   (select amount_kobo from public.landlord_connection_fees limit 1), 'NGN'),
   'identical provider callback retry is idempotent');
 select is((select count(*)::integer from public.payments
@@ -466,6 +474,8 @@ select is((select count(*)::integer from public.payments
 select is((select status::text from public.landlord_connection_fees limit 1),
   'paid', 'trusted payment marks the landlord fee paid');
 
+reset role;
+set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 select set_config('request.jwt.claim.sub',
@@ -483,7 +493,7 @@ select is((select count(*)::integer from public.connection_outcomes), 2,
 select is((select count(*)::integer from public.landlord_connection_fees), 2,
   'a new authorized cycle can create one additional landlord fee');
 select set_config('request.jwt.claim.sub',
-  '00000000-0000-0000-0000-000000000101', true);
+  '00000000-0000-0000-0000-000000000102', true);
 select lives_ok(format(
   'select public.open_connection_fee_dispute(%L, %L)',
   (select f.id from public.landlord_connection_fees f

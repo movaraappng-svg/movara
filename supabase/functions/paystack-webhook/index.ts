@@ -26,7 +26,7 @@ Deno.serve(async (request) => {
     if(Number(event.data?.amount)!==Number(refund.amount_kobo)||event.data?.currency!==refund.currency)return new Response('Refund details do not match',{status:400});
     const status=event.event==='refund.processed'?'processed':event.event==='refund.failed'?'failed':event.event==='refund.processing'?'processing':'pending';
     const update={status,provider_status:status,provider_refund_id:event.data?.id?.toString()??null,updated_at:new Date().toISOString(),processed_at:status==='processed'?new Date().toISOString():null,failure_reason:status==='failed'?String(event.data?.reason??'Paystack could not process the refund').slice(0,500):null};
-    const{error:updateError}=await admin.from('paystack_refunds').update(update).eq('provider_reference',refundReference).neq('status','processed');
+    const{error:updateError}=await admin.from('paystack_refunds').update(update).eq('provider_reference',refundReference).neq('status','processed').neq('status','failed').neq('status','rejected');
     if(updateError){console.error('Refund webhook update failed',updateError);return new Response('Could not record refund status',{status:500});}
     return new Response('Refund status recorded',{status:200});
   }

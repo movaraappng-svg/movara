@@ -1,3 +1,4 @@
+grant movara_workflow_owner to postgres with set true, inherit false;
 -- SECURITY DEFINER RPCs run as this restricted non-login role. The auth schema
 -- is owned by Supabase's reserved role, so workflow RPCs must use the existing
 -- postgres-owned private.current_user_id() wrapper instead of calling auth.uid()
@@ -31,3 +32,5 @@ reset role;
 set role pg_database_owner;
 revoke create on schema public from movara_workflow_owner;
 reset role;
+
+revoke movara_workflow_owner from postgres;

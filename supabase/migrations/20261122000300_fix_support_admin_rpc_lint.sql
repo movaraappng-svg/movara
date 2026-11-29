@@ -1,3 +1,4 @@
+grant movara_workflow_owner to postgres with set true, inherit false;
 -- Fix support administration RPCs that reference unbound PL/pgSQL names.
 set role pg_database_owner;
 grant create on schema public to movara_workflow_owner;
@@ -79,3 +80,5 @@ reset role;
 set role pg_database_owner;
 revoke create on schema public from movara_workflow_owner;
 reset role;
+
+revoke movara_workflow_owner from postgres;

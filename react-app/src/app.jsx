@@ -132,7 +132,7 @@ export function App() {
       <button className="brand" onClick={() => navigate('home')} aria-label="MoVara home">
         <span className="brand-lockup"><b>MoVara</b><small>Your City. Your Home. Your Journey.</small></span>
       </button>
-      <nav className={mobileMenu ? 'nav open' : 'nav'}>
+      <nav id="primary-navigation" aria-label="Primary navigation" className={mobileMenu ? 'nav open' : 'nav'}>
         <button className={page === 'rides' ? 'nav-link active' : 'nav-link'} onClick={() => navigate('rides')}>Rides</button>
         <button className={page === 'logistics' ? 'nav-link active' : 'nav-link'} onClick={() => navigate('logistics')}>Cargo</button>
         <button className={page === 'homes' ? 'nav-link active' : 'nav-link'} onClick={() => navigate('homes')}>Find a home</button>
@@ -144,7 +144,7 @@ export function App() {
           <Icon icon={UserCircleIcon} size={19} /> {user ? 'My account' : 'Sign in'}
         </button>
       </nav>
-      <button className="menu-toggle" aria-label="Toggle menu" onClick={() => setMobileMenu((open) => !open)}><Icon icon={Menu01Icon} size={22} /></button>
+      <button className="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded={mobileMenu} aria-controls="primary-navigation" onClick={() => setMobileMenu((open) => !open)}><Icon icon={Menu01Icon} size={22} /></button>
     </header>
 
     <main>
@@ -172,7 +172,7 @@ export function App() {
       </AnimatePresence>
     </main>
     <footer className="footer"><span>MoVara</span><span>Your City. Your Home. Your Journey.</span><span>© {new Date().getFullYear()} MoVara</span></footer>
-    <AnimatePresence>{toast && <motion.div className="toast" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>{toast}</motion.div>}</AnimatePresence>
+    <AnimatePresence>{toast && <motion.div className="toast" role="status" aria-live="polite" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>{toast}</motion.div>}</AnimatePresence>
   </div>;
 }
 
@@ -187,7 +187,6 @@ function HomePage({ navigate }) {
         <div className="hero-note"><Icon icon={Shield01Icon} size={17} /> Thoughtful service, wherever life takes you.</div>
       </div>
       <div className="hero-visual">
-        <img src="/home_hero.jpg" alt="Bright modern home with a welcoming living space" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
         <div className="visual-shade" />
         <motion.div className="floating-card ride-float" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .3, duration: .55 }}><span className="float-icon"><Icon icon={Car01Icon} /></span><span><b>Your next ride</b><small>Close by when you need it</small></span><i className="live-dot" /></motion.div>
         <motion.div className="floating-card home-float" initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .48, duration: .55 }}><span className="float-icon gold"><Icon icon={Home01Icon} /></span><span><b>Find your place</b><small>Homes that feel like yours</small></span><Icon icon={ArrowUpRight01Icon} size={18} /></motion.div>
