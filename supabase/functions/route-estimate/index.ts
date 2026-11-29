@@ -76,8 +76,9 @@ Deno.serve(async (request) => {
       }
       surgeMultiplier = Math.min(Number(surge.max_multiplier), surgeMultiplier);
     }
-    const { data: adjustments = [] } = await admin.from('ride_pricing_adjustments').select('id,city_code,adjustment_type,name,code,boundary,amount_ngn_kobo,multiplier,discount_basis_points,starts_at,ends_at,active')
+    const { data: adjustmentRows } = await admin.from('ride_pricing_adjustments').select('id,city_code,adjustment_type,name,code,boundary,amount_ngn_kobo,multiplier,discount_basis_points,starts_at,ends_at,active')
       .in('city_code', cityCode === 'NG-DEFAULT' ? [cityCode] : [cityCode, 'NG-DEFAULT']).eq('active', true);
+    const adjustments = adjustmentRows ?? [];
     const now = Date.now();
     const current = adjustments.filter((adjustment) => (!adjustment.starts_at || new Date(adjustment.starts_at).getTime() <= now)
       && (!adjustment.ends_at || new Date(adjustment.ends_at).getTime() > now));
@@ -87,8 +88,10 @@ Deno.serve(async (request) => {
       : [];
     const zoneAdjustments = current.filter((item) => item.adjustment_type === 'zone' && insideBoundary(body.origin as any, item.boundary));
     const events = current.filter((item) => item.adjustment_type === 'event');
-    const promo = typeof body.promoCode === 'string' ? current.find((item) => item.adjustment_type === 'promo' && item.code?.toLowerCase() === body.promoCode.toLowerCase()) : null;
-    const corporate = typeof body.corporateCode === 'string' ? current.find((item) => item.adjustment_type === 'corporate' && item.code?.toLowerCase() === body.corporateCode.toLowerCase()) : null;
+    const promoCode = typeof body.promoCode === 'string' ? body.promoCode.toLowerCase() : null;
+    const corporateCode = typeof body.corporateCode === 'string' ? body.corporateCode.toLowerCase() : null;
+    const promo = promoCode ? current.find((item) => item.adjustment_type === 'promo' && item.code?.toLowerCase() === promoCode) : null;
+    const corporate = corporateCode ? current.find((item) => item.adjustment_type === 'corporate' && item.code?.toLowerCase() === corporateCode) : null;
     const airportSurcharge = airportAdjustment.reduce((sum, item) => sum + Number(item.amount_ngn_kobo), 0);
     const zoneSurcharge = zoneAdjustments.reduce((sum, item) => sum + Number(item.amount_ngn_kobo), 0);
     const zoneMultiplier = Math.max(1, ...zoneAdjustments.map((item) => Number(item.multiplier)));
