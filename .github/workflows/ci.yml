@@ -37,6 +37,27 @@ jobs:
         run: npm run build --prefix react-app
       - name: Install locked mobile dependencies
         run: npm ci --prefix mobile
+      - name: Report dependency advisories
+        shell: bash
+        run: |
+          for app in react-app mobile; do
+            report="/tmp/${app}-audit.json"
+            npm audit --prefix "${app}" --json > "${report}" || true
+            node - "${report}" "${app}" <<'NODE'
+          const fs = require('node:fs');
+          const [file, app] = process.argv.slice(2);
+          const audit = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const entries = Object.entries(audit.vulnerabilities ?? {});
+          console.log(`\n${app}: ${entries.length} vulnerable package(s)`);
+          for (const [name, item] of entries) {
+            const advisories = (item.via ?? [])
+              .filter((entry) => typeof entry === 'object')
+              .map((entry) => `${entry.title} [${entry.range}]`)
+              .join('; ');
+            console.log(`- ${name}: ${item.severity}; direct=${item.isDirect}; range=${item.range}; fix=${JSON.stringify(item.fixAvailable)}; ${advisories}`);
+          }
+          NODE
+          done
       - name: Bundle the Android app
         run: npx expo export --platform android --output-dir dist
         working-directory: mobile
