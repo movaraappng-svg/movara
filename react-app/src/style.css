@@ -48,5 +48,5 @@ input,select,textarea{line-height:1.45}
 
 /* Keyboard focus and comfortable touch targets */
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #b89a62;outline-offset:3px}
-.menu-toggle{min-width:44px;min-height:44px;display:grid;place-items:center}
-@media(max-width:650px){.nav-link,.account-link{min-height:44px}.menu-toggle{width:44px}}
+ .menu-toggle{min-width:44px;min-height:44px;place-items:center}
+@media(max-width:650px){.nav-link,.account-link{min-height:44px}.menu-toggle{width:44px;display:grid}}
