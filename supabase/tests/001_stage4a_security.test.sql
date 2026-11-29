@@ -459,13 +459,13 @@ select is((select status::text from public.landlord_connection_fees limit 1),
 select lives_ok(format(
   'select public.record_verified_fee_payment(%L, %L, %L, %L, %s, %L::char(3))',
   (select id from public.landlord_connection_fees limit 1),
-  'test-provider', 'test-reference', 'test-event-success',
+  'test-provider', 'test-reference-success', 'test-event-success',
   (select amount_kobo from public.landlord_connection_fees limit 1), 'NGN'),
   'verified provider payment succeeds after dispute resolution');
 select lives_ok(format(
   'select public.record_verified_fee_payment(%L, %L, %L, %L, %s, %L::char(3))',
   (select id from public.landlord_connection_fees limit 1),
-  'test-provider', 'test-reference', 'test-event-success',
+  'test-provider', 'test-reference-success', 'test-event-success',
   (select amount_kobo from public.landlord_connection_fees limit 1), 'NGN'),
   'identical provider callback retry is idempotent');
 select is((select count(*)::integer from public.payments
