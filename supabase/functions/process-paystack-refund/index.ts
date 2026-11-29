@@ -23,10 +23,14 @@ Deno.serve(async request=>{
   const admin=createClient(url,service,{auth:{persistSession:false}});
   const{data:refund,error}=await admin.from('paystack_refunds').select('id,payment_id,amount_kobo,currency,customer_reason,merchant_reason,status,provider_reference').eq('id',body.refundId).single();
   if(error||!refund)return json({error:'Refund request was not found.'},404,origin);
-  if(!['requested','submitting'].includes(refund.status))return json({error:`This refund is already ${refund.status}.`},409,origin);
+  if(refund.status!=='requested')return json({error:`This refund is already ${refund.status}. Reconcile the existing provider reference before retrying.`},409,origin);
   const{data:payment}=await admin.from('payments').select('provider_reference,status,provider,payment_type,currency').eq('id',refund.payment_id).single();
   if(!payment||payment.provider!=='paystack'||payment.status!=='succeeded'||payment.currency!==refund.currency)return json({error:'The original payment is not eligible.'},409,origin);
-  await admin.from('paystack_refunds').update({status:'submitting',updated_at:new Date().toISOString(),failure_reason:null}).eq('id',refund.id).in('status',['requested','submitting']);
+  const{data:claimed,error:claimError}=await admin.from('paystack_refunds')
+    .update({status:'submitting',updated_at:new Date().toISOString(),failure_reason:null})
+    .eq('id',refund.id).eq('status','requested').select('id').maybeSingle();
+  if(claimError)return json({error:'Refund processing could not be reserved. Please retry after refreshing.'},500,origin);
+  if(!claimed)return json({error:'Another request is already processing this refund. Reconcile the existing provider reference before retrying.'},409,origin);
   let response:Response;
   try{
     response=await fetch('https://api.paystack.co/refund',{method:'POST',headers:{Authorization:`Bearer ${secret}`,'Content-Type':'application/json'},body:JSON.stringify({transaction:payment.provider_reference,amount:refund.amount_kobo,currency:refund.currency,customer_note:refund.customer_reason,merchant_note:refund.merchant_reason,reference:refund.provider_reference})});
