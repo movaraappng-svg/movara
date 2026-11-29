@@ -73,6 +73,13 @@ grant execute on function
     uuid, text, text, text, bigint, character)
 to service_role;
 
--- Event-trigger handler; it is not an application RPC.
-revoke all on function public.rls_auto_enable()
-from public, anon, authenticated, service_role;
+-- Event-trigger handler; it is not an application RPC. Some installations
+-- do not define this optional helper, so keep clean-database migration replay safe.
+do $block$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke all on function public.rls_auto_enable()
+    from public, anon, authenticated, service_role;
+  end if;
+end;
+$block$;
