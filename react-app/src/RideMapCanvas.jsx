@@ -1,6 +1,9 @@
-import { useEffect, useRef } from 'react';
-import maplibregl from 'maplibre-gl';
+import { useEffect, useRef, useState } from 'react';
+import * as maplibregl from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+
+maplibregl.setWorkerUrl(workerUrl);
 
 const defaultCenter = [9.082, 8.6753];
 
@@ -45,19 +48,26 @@ export default function RideMapCanvas({ pickupPoint, destinationPoint, driverPoi
   const onPickRef = useRef(onPick);
   const encodedPolylineRef = useRef(encodedPolyline);
   const markers = useRef({});
+  const [mapError, setMapError] = useState('');
 
   useEffect(() => { onPickRef.current = onPick; }, [onPick]);
   useEffect(() => { encodedPolylineRef.current = encodedPolyline; }, [encodedPolyline]);
 
   useEffect(() => {
     if (!container.current || map.current) return undefined;
-    const instance = new maplibregl.Map({
-      container: container.current,
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: [defaultCenter[1], defaultCenter[0]],
-      zoom: 5,
-      attributionControl: true,
-    });
+    let instance;
+    try {
+      instance = new maplibregl.Map({
+        container: container.current,
+        style: 'https://tiles.openfreemap.org/styles/liberty',
+        center: [defaultCenter[1], defaultCenter[0]],
+        zoom: 5,
+        attributionControl: true,
+      });
+    } catch {
+      setMapError('Interactive maps are unavailable on this device. You can still enter locations manually.');
+      return undefined;
+    }
     map.current = instance;
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     const clickListener = (event) => onPickRef.current?.({ lat: event.lngLat.lat, lng: event.lngLat.lng });
@@ -115,5 +125,9 @@ export default function RideMapCanvas({ pickupPoint, destinationPoint, driverPoi
     }
   }, [pickupPoint, destinationPoint, driverPoint, encodedPolyline]);
 
-  return <div className="google-map-canvas" ref={container} role="application" aria-label="OpenStreetMap. Click to set pickup and destination." />;
+  return (
+    <div className="google-map-canvas" ref={container} role="application" aria-label="OpenStreetMap. Click to set pickup and destination.">
+      {mapError && <div className="map-unavailable" role="status">{mapError}</div>}
+    </div>
+  );
 }
