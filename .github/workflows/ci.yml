@@ -1,0 +1,33 @@
+name: Validate MoVara
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'react-app/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: react-app/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --prefix react-app
+      - name: Build the production web app
+        run: npm run build --prefix react-app
