@@ -474,6 +474,8 @@ select is((select count(*)::integer from public.payments
 select is((select status::text from public.landlord_connection_fees limit 1),
   'paid', 'trusted payment marks the landlord fee paid');
 
+reset role;
+set local role authenticated;
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 select set_config('request.jwt.claim.sub',
