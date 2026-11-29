@@ -7,6 +7,8 @@ on:
       - 'react-app/**'
       - 'mobile/**'
       - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+      - 'supabase/tests/**'
       - '.github/workflows/**'
   workflow_dispatch:
 
