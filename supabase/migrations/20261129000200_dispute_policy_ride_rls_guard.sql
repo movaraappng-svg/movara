@@ -32,3 +32,10 @@ create policy disputes_read_parties_admin on public.disputes
     or (ride_id is not null
       and (select private.is_current_user_ride_party(ride_id)))
   );
+
+-- Reassert the intended client-facing property workflow RPC grants after the
+-- SECURITY DEFINER permission normalization migration.
+grant execute on function public.confirm_property_viewing(uuid),
+  public.open_connection_fee_dispute(uuid, text),
+  public.resolve_connection_fee_dispute(uuid, boolean, text)
+to authenticated;
