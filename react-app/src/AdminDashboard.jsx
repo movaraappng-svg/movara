@@ -12,7 +12,7 @@ const money = value => new Intl.NumberFormat('en-NG', { style: 'currency', curre
 const dateLabel = value => value ? new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value)) : '—';
 const modules = [
   { title: 'Ride operations', detail: 'Monitor trips, dispatch and driver activity', icon: Car01Icon, page: 'rides', tone: 'blue' },
-  { title: 'Driver & vehicle reviews', detail: 'Approve onboarding and submitted documents', icon: UserCircleIcon, page: 'drive', tone: 'violet' },
+  { title: 'Cargo & courier operations', detail: 'Quote deliveries, assign couriers and review vehicles', icon: UserCircleIcon, page: 'logistics', tone: 'violet' },
   { title: 'Property moderation', detail: 'Review listings before they go live', icon: Home01Icon, page: 'admin-properties', tone: 'green' },
   { title: 'Fare engine', detail: 'Markets, service rates, surge and promotions', icon: Building03Icon, page: 'admin-pricing', tone: 'amber' },
   { title: 'Payments & refunds', detail: 'Payment register and Paystack reconciliation', icon: Wallet01Icon, page: 'admin-finance', tone: 'teal' },
@@ -30,7 +30,7 @@ export function AdminDashboard({ user, navigate, showToast }) {
   const [lastUpdated, setLastUpdated] = useState(null);
 
   const load = useCallback(async () => {
-    if (!user?.id || !isConfigured) { setLoading(false); return; }
+    if (!user?.id || !isConfigured) { setAccess('denied'); setLoading(false); return; }
     setLoading(true);
     const { data: role, error: roleError } = await supabase.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'administrator').maybeSingle();
     if (roleError || !role) { setAccess('denied'); setLoading(false); return; }
